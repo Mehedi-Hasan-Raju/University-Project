@@ -1,0 +1,205 @@
+<% layout("/layouts/boilerplate") %>
+<script>
+    const mapToken =  "<%= process.env.MAP_TOKEN %>";
+    const Listing =  JSON.parse('<%- JSON.stringify(Listing) %>');
+</script>
+<body>
+    <div class="row mt-3">
+        <div class="col-8 offset-3">
+            
+            <h3><b> <%= Listing.title %> </b></h3>
+        </div>
+    <div class="card col-6 offset-3 show-card listing-card">
+        <img src="<%= Listing.image.url %>" class="card-img-top show-img" alt="listing_image">
+        <div class="card-body">
+          <p class="card-text">Owned by :  <i> <%= Listing.owner.username %></i>  </p>
+           
+         <p class="card-text">  <%= Listing.description %>  </p>
+         <p class="card-text">  &#2547;  <%= Listing.price %>  </p>
+         <p class="card-text">  <%= Listing.location %>  </p>
+         <p class="card-text">  <%= Listing.country %> </p>
+
+        
+        </div>
+      </div>
+    
+     <br>
+     <% if(currUser && currUser._id.equals(Listing.owner._id)) { %>
+        <div class="btns">
+           <a href="/listings/<%= Listing.id %>/edit" class="btn btn-dark col-1 offset-3 edit-btn">Edit</a>
+        
+   
+   
+           <form method="post" action="/listings/<%= Listing.id %>?_method=DELETE">
+               <button class="btn btn-dark offset-5">Delete</button>
+           </form>
+        </div>
+        <% } %>
+     &nbsp;
+     <br>
+     
+     <div class="col-8 offset-3">
+        <hr>
+        <h4>Select check-in date</h4>
+        <p>Minimum stay: 2 nights</p>
+      
+        <div class="row">
+            <!-- Check-in Calendar -->
+            <div class="col-md-5">
+                <label for="checkin">Check-in:</label>
+                <div id="checkin"></div>  <!-- Inline calendar here -->
+            </div>
+          
+            <!-- Check-out Calendar -->
+            <div class="col-md-5 offset-md-2">
+                <label for="checkout">Check-out:</label>
+                <div id="checkout"></div>  <!-- Inline calendar here -->
+            </div>
+        </div>
+    
+        <label for="guests">Guests:</label>
+        <select id="guests" class="form-control mb-3">
+            <option value="1">1 guest</option>
+            <option value="2">2 guests</option>
+            <option value="3">3 guests</option>
+            <option value="4">4 guests</option>
+        </select>
+    
+        <button class="btn btn-primary">Check availability</button>
+    </div>
+    &nbsp;&nbsp;&nbsp;
+    
+    <div class="col-8 offset-3">
+        <div class="rating-card">
+            <div class="rating-number">
+                <i class="fas fa-leaf"></i>
+                <%= Listing.averageRating ? Listing.averageRating.toFixed(2) : "No ratings yet" %>
+
+                <i class="fas fa-leaf"></i>
+            </div>
+            <div class="rating-text">Guest favorite</div>
+            <p>This home is in the <b>top 5%</b> of eligible listings based on ratings, reviews, and reliability.</p>
+    
+            <div class="ratings-container">
+                <div class="rating-item">
+                    <i class="fas fa-broom"></i>
+                    <p>Cleanliness</p>
+                    <p><b><%= Listing.cleanlinessRating || "5.0" %></b></p>
+                </div>
+                <div class="rating-item">
+                    <i class="fas fa-check-circle"></i>
+                    <p>Accuracy</p>
+                    <p><b><%= Listing.accuracyRating || "5.0" %></b></p>
+                </div>
+                <div class="rating-item">
+                    <i class="fas fa-key"></i>
+                    <p>Check-in</p>
+                    <p><b><%= Listing.checkinRating || "5.0" %></b></p>
+                </div>
+            </div>
+    
+            <div class="ratings-container">
+                <div class="rating-item">
+                    <i class="fas fa-comment"></i>
+                    <p>Communication</p>
+                    <p><b><%= Listing.communicationRating || "5.0" %></b></p>
+                </div>
+                <div class="rating-item">
+                    <i class="fas fa-map"></i>
+                    <p>Location</p>
+                    <p><b><%= Listing.locationRating || "4.8" %></b></p>
+                </div>
+                <div class="rating-item">
+                    <i class="fas fa-tag"></i>
+                    <p>Value</p>
+                    <p><b><%= Listing.valueRating || "5.0" %></b></p>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+    
+    
+     <div class="col-8 offset-3">
+        <% if (currUser) { %>
+            <hr>
+        <h4>Leave a Review</h4>
+        <form  action="/listings/<%= Listing._id %>/reviews"
+             method="post"
+             novalidate
+             class="needs-validation">
+            <!-- <div class="mb-3 mt-3">
+                <label for="rating" class="form-label" >Rating</label>
+                <input type="range" min="1" max="5" id="rating" class="form-range" name="review[rating]">
+            </div> -->
+            <div class="mb-3 mt-3">
+                <label for="review[rating]" class="form-label" >Rating</label>
+            <fieldset class="starability-slot">
+               
+                <legend>First rating:</legend>
+                <input type="radio"
+                 id="no-rate"
+                  class="input-no-rate" 
+                  name="review[rating]"
+                   value="0" 
+                   checked
+                    aria-label="No rating." />
+                <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                <label for="first-rate1" title="Terrible">1 star</label>
+                <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                <label for="first-rate2" title="Not good">2 stars</label>
+                <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+                <label for="first-rate3" title="Average">3 stars</label>
+                <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                <label for="first-rate4" title="Very good">4 stars</label>
+                <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                <label for="first-rate5" title="Amazing">5 stars</label>
+              </fieldset>
+            </div>
+            <div class="mb-3 mt-3">
+                <label for="Comment" class="form-label">Comment</label>
+                <textarea class="form-control" 
+                 name="review[Comment]"
+                  id="comment"
+                 cols="30" rows="5"
+                  required></textarea>
+                  <div class="invalid-feedback">Please submit some comments for review</div>
+            </div>
+            
+            <button class="btn btn-outline-dark">Submit</button>
+        </form>
+        <hr>
+     <% } %>
+        
+
+        <% if(Listing.reviews.length > 0)  { %> 
+         <div class="row">
+            <p><b>All Reviews</b></p>
+            <% for(review of Listing.reviews) { %>
+                <div class="card cardR col-5 ms-3 mb-3">
+                     <div class="card-body">
+                      <h5 class="card-title">@ <%= review.author.username %> </h5>
+                      <p class="starability-result  card-text"  data-rating = "<%= review.rating %>"></p>
+                      <p class="card-text"> <%= review.Comment %> </p>                    
+                                                         
+                     </div>
+                     <form class="mb-3" method="post" action="/listings/ <%= Listing._id %>/reviews/<%= review._id %>?_method=Delete">
+                        <button class="btn btn-sm btn-dark">Delete</button>
+                     </form>
+                 </div>
+                 <% } %>
+            </div>
+            <% } %>
+    </div>
+   
+</div>
+
+<div class="row mt-3">
+    <div class="col-8 offset-3 mb-3">
+        <h3>Where you'll be</h3>
+        <div id="map"></div>
+     </div>
+</div>
+</body>
+
+<script src="/js/map.js"></script>
